@@ -164,7 +164,7 @@ h2 { margin-bottom: 0; font-size: 28px; letter-spacing: -.04em; }
 .refresh-button:hover { color: var(--ink); border-color: #cbb7ac; }
 .refresh-button span { margin-right: 4px; font-size: 17px; vertical-align: -1px; }
 
-.product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .product-card {
   display: grid;
   grid-template-columns: 122px 1fr;
@@ -176,7 +176,9 @@ h2 { margin-bottom: 0; font-size: 28px; letter-spacing: -.04em; }
   box-shadow: var(--shadow);
 }
 .product-illustration { display: grid; place-items: center; min-height: 100%; }
-.product-card-tangyuan .product-illustration { background: var(--peach); }
+.product-card-tangyuan .product-illustration, .product-card-sesame .product-illustration { background: var(--peach); }
+.product-card-peanut .product-illustration { background: #f1d3a4; }
+.bowl-peanut { background: #d29b5a; border-bottom-color: #956634; }
 .product-card-cookie .product-illustration { background: var(--mint); }
 .bowl { width: 86px; padding: 26px 7px 12px; border-bottom: 8px solid #945a41; border-radius: 50%; color: #fff7ef; background: #e89970; font-size: 12px; letter-spacing: 4px; text-align: center; transform: rotate(-8deg); }
 .cookie { display: grid; width: 78px; height: 78px; place-items: center; border: 7px dotted #a87958; border-radius: 50%; color: #a87958; background: #d7a67c; font-size: 40px; transform: rotate(14deg); }
@@ -185,6 +187,7 @@ h2 { margin-bottom: 0; font-size: 28px; letter-spacing: -.04em; }
 h3 { margin: 0; font-size: 30px; letter-spacing: -.07em; }
 .product-tag { padding: 6px 9px; border-radius: 999px; color: #8b3a24; background: #fde1cf; font-size: 11px; font-weight: 800; }
 .product-tag-cookie { color: var(--mint-dark); background: #e7f2e2; }
+.product-tag-peanut { color: #805327; background: #f8e7c7; }
 .product-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 23px; }
 .product-stats div { padding-right: 7px; border-right: 1px solid var(--line); }
 .product-stats div:last-child { border-right: 0; }
@@ -243,3 +246,5 @@ code { padding: 2px 5px; border-radius: 4px; background: rgba(184,75,43,.1); fon
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+

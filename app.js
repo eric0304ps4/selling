@@ -2,9 +2,9 @@
  * 只需要修改這個網址，其他程式碼可以保持不變。
  * Google Apps Script 部署成 Web App 後，將 /exec 網址貼在這裡。
  */
-const API_URL = "https://script.google.com/macros/s/AKfycbzfY0fscp_G6QyBwEU2wiLInS1PzL6U7939T3R-yRMhSeNUjKUy9QNGjKfDlQEH7qVV/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxbogH6ihvm_jZVuDzedd4PA4S45arWUBPAaU6L0oNbxtAmhQ0egpwSvJvKzSViZyb6/exec";
 
-const PRODUCTS = ["湯圓", "餅乾"];
+const PRODUCTS = ["芝麻湯圓", "花生湯圓", "餅乾"];
 const state = { inventory: [], busy: false };
 
 const $ = (selector) => document.querySelector(selector);
@@ -206,6 +206,7 @@ document.querySelectorAll(".sale-button").forEach((button) => {
 
 refreshButton.addEventListener("click", () => loadInventory());
 loadInventory();
+
 
 
 

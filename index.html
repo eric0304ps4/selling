@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#7c2d12" />
-    <title>湯圓・餅乾銷售統計</title>
+    <title>芝麻湯圓・花生湯圓・餅乾銷售統計</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -24,7 +24,7 @@
         <section class="hero" aria-labelledby="pageTitle">
           <div class="hero-copy">
             <p class="eyebrow">LIVE INVENTORY</p>
-            <h1 id="pageTitle">湯圓・餅乾<br /><em>銷售統計</em></h1>
+            <h1 id="pageTitle">芝麻湯圓・花生湯圓<br /><em>餅乾銷售統計</em></h1>
             <p class="hero-description">
               每點一次按鈕，就會記錄一份銷售量並同步到 Google Sheet。
             </p>
@@ -65,23 +65,44 @@
           </div>
 
           <div class="product-grid">
-            <article class="product-card product-card-tangyuan" data-product-card="湯圓">
+            <article class="product-card product-card-sesame" data-product-card="芝麻湯圓">
               <div class="product-illustration" aria-hidden="true">
                 <span class="bowl">● ● ●</span>
               </div>
               <div class="product-card-content">
                 <div class="product-name-row">
-                  <h3>湯圓</h3>
+                  <h3>芝麻湯圓</h3>
                   <span class="product-tag">熱賣</span>
                 </div>
                 <div class="product-stats">
-                  <div><span>原本</span><strong data-stat="湯圓-original">—</strong></div>
-                  <div><span>已售</span><strong data-stat="湯圓-sold">—</strong></div>
-                  <div><span>剩餘</span><strong data-stat="湯圓-remaining">—</strong></div>
+                  <div><span>原本</span><strong data-stat="芝麻湯圓-original">—</strong></div>
+                  <div><span>已售</span><strong data-stat="芝麻湯圓-sold">—</strong></div>
+                  <div><span>剩餘</span><strong data-stat="芝麻湯圓-remaining">—</strong></div>
                 </div>
-                <button class="sale-button" data-product="湯圓" type="button">
+                <button class="sale-button" data-product="芝麻湯圓" type="button">
                   <span class="button-plus" aria-hidden="true">＋</span>
-                  售出 1 份湯圓
+                  售出 1 份芝麻湯圓
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card product-card-peanut" data-product-card="花生湯圓">
+              <div class="product-illustration" aria-hidden="true">
+                <span class="bowl bowl-peanut">● ● ●</span>
+              </div>
+              <div class="product-card-content">
+                <div class="product-name-row">
+                  <h3>花生湯圓</h3>
+                  <span class="product-tag product-tag-peanut">香濃</span>
+                </div>
+                <div class="product-stats">
+                  <div><span>原本</span><strong data-stat="花生湯圓-original">—</strong></div>
+                  <div><span>已售</span><strong data-stat="花生湯圓-sold">—</strong></div>
+                  <div><span>剩餘</span><strong data-stat="花生湯圓-remaining">—</strong></div>
+                </div>
+                <button class="sale-button" data-product="花生湯圓" type="button">
+                  <span class="button-plus" aria-hidden="true">＋</span>
+                  售出 1 份花生湯圓
                 </button>
               </div>
             </article>

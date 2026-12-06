@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#7c2d12" />
+    <title>湯圓・餅乾銷售統計</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="回到銷售統計首頁">
+          <span class="brand-mark">今日</span>
+          <span>銷售櫃台</span>
+        </a>
+        <div class="connection-pill" id="connectionStatus" data-state="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connectionText">準備連線</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="pageTitle">
+          <div class="hero-copy">
+            <p class="eyebrow">LIVE INVENTORY</p>
+            <h1 id="pageTitle">湯圓・餅乾<br /><em>銷售統計</em></h1>
+            <p class="hero-description">
+              每點一次按鈕，就會記錄一份銷售量並同步到 Google Sheet。
+            </p>
+          </div>
+          <div class="hero-sticker" aria-hidden="true">
+            <span class="sticker-symbol">＋</span>
+            <span>即時<br />更新</span>
+          </div>
+        </section>
+
+        <section class="summary-grid" aria-label="總覽">
+          <article class="summary-card summary-card-primary">
+            <span class="summary-label">原本總庫存</span>
+            <strong id="totalOriginal">—</strong>
+            <span class="summary-unit">份</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">已售出</span>
+            <strong id="totalSold">—</strong>
+            <span class="summary-unit">份</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">剩餘庫存</span>
+            <strong id="totalRemaining">—</strong>
+            <span class="summary-unit">份</span>
+          </article>
+        </section>
+
+        <section class="products-section" aria-labelledby="productsTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">QUICK SALE</p>
+              <h2 id="productsTitle">點選品項</h2>
+            </div>
+            <button class="refresh-button" id="refreshButton" type="button">
+              <span aria-hidden="true">↻</span> 重新整理
+            </button>
+          </div>
+
+          <div class="product-grid">
+            <article class="product-card product-card-tangyuan" data-product-card="湯圓">
+              <div class="product-illustration" aria-hidden="true">
+                <span class="bowl">● ● ●</span>
+              </div>
+              <div class="product-card-content">
+                <div class="product-name-row">
+                  <h3>湯圓</h3>
+                  <span class="product-tag">熱賣</span>
+                </div>
+                <div class="product-stats">
+                  <div><span>原本</span><strong data-stat="湯圓-original">—</strong></div>
+                  <div><span>已售</span><strong data-stat="湯圓-sold">—</strong></div>
+                  <div><span>剩餘</span><strong data-stat="湯圓-remaining">—</strong></div>
+                </div>
+                <button class="sale-button" data-product="湯圓" type="button">
+                  <span class="button-plus" aria-hidden="true">＋</span>
+                  售出 1 份湯圓
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card product-card-cookie" data-product-card="餅乾">
+              <div class="product-illustration" aria-hidden="true">
+                <span class="cookie">✦</span>
+              </div>
+              <div class="product-card-content">
+                <div class="product-name-row">
+                  <h3>餅乾</h3>
+                  <span class="product-tag product-tag-cookie">手工</span>
+                </div>
+                <div class="product-stats">
+                  <div><span>原本</span><strong data-stat="餅乾-original">—</strong></div>
+                  <div><span>已售</span><strong data-stat="餅乾-sold">—</strong></div>
+                  <div><span>剩餘</span><strong data-stat="餅乾-remaining">—</strong></div>
+                </div>
+                <button class="sale-button" data-product="餅乾" type="button">
+                  <span class="button-plus" aria-hidden="true">＋</span>
+                  售出 1 份餅乾
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="notice" id="notice" role="status" aria-live="polite">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p>請先在 <code>app.js</code> 填入 Google Apps Script Web App URL。</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>資料來源：Google Sheet</span>
+        <span>•</span>
+        <span id="lastUpdated">尚未更新</span>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

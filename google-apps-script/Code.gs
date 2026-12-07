@@ -3,7 +3,7 @@
  *
  * Inventory 保存可扣庫存的基本品項。
  * Orders 保存每位顧客一張訂單與收入，OrderItems 保存訂單明細。
- * Combo 會同時扣除資料夾與貼紙。綜合湯圓使用獨立的庫存列。
+ * Combo 會同時扣除資料夾與貼紙。湯圓庫存以顆數保存，訂單以份數換算扣除。
  */
 const SETTINGS = {
   inventorySheet: "Inventory",
@@ -11,6 +11,7 @@ const SETTINGS = {
   orderItemsSheet: "OrderItems",
   salesLogSheet: "SalesLog",
   defaultOriginalStock: 50,
+  inventoryProducts: ["芝麻湯圓", "花生湯圓", "S'more", "資料夾", "貼紙"],
   prices: {
     "芝麻湯圓": 35,
     "花生湯圓": 35,
@@ -21,9 +22,9 @@ const SETTINGS = {
     "Combo": 100,
   },
   stockComponents: {
-    "芝麻湯圓": [{ product: "芝麻湯圓", quantity: 1 }],
-    "花生湯圓": [{ product: "花生湯圓", quantity: 1 }],
-    "綜合湯圓": [{ product: "綜合湯圓", quantity: 1 }],
+    "芝麻湯圓": [{ product: "芝麻湯圓", quantity: 2 }],
+    "花生湯圓": [{ product: "花生湯圓", quantity: 2 }],
+    "綜合湯圓": [{ product: "芝麻湯圓", quantity: 1 }, { product: "花生湯圓", quantity: 1 }],
     "S'more": [{ product: "S'more", quantity: 1 }],
     "資料夾": [{ product: "資料夾", quantity: 1 }],
     "貼紙": [{ product: "貼紙", quantity: 1 }],
@@ -41,7 +42,7 @@ function setup() {
   ensureHeader_(inventory, ["Product", "OriginalStock", "Sold", "Remaining", "UpdatedAt"]);
   migrateLegacyTangyuan_(inventory);
   const existingProducts = getInventoryRows_(inventory).map((row) => row.product);
-  Object.keys(SETTINGS.stockComponents).filter((product) => product !== "Combo").forEach((product) => {
+  SETTINGS.inventoryProducts.forEach((product) => {
     if (!existingProducts.includes(product)) {
       inventory.appendRow([product, SETTINGS.defaultOriginalStock, 0, SETTINGS.defaultOriginalStock, new Date()]);
     }
@@ -126,7 +127,7 @@ function recordOrder_(order) {
     Object.keys(requirements).forEach((product) => {
       const row = inventoryByProduct.get(product);
       if (!row) throw new Error("Inventory 沒有這個品項：" + product);
-      if (row.remaining < requirements[product]) throw new Error(product + " 庫存不足，目前剩餘 " + row.remaining + " 份。");
+      if (row.remaining < requirements[product]) throw new Error(product + " 庫存不足，目前剩餘 " + row.remaining + " 個基本庫存單位。");
     });
 
     const now = new Date();
@@ -192,9 +193,9 @@ function readRevenue_() {
 
 function getInventoryRows_(sheet) {
   if (sheet.getLastRow() < 2) return [];
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues().filter((row) => String(row[0]).trim() !== "").map((row, index) => ({
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues().map((row, index) => ({ row, rowNumber: index + 2 })).filter(({ row }) => SETTINGS.inventoryProducts.includes(String(row[0]).trim())).map(({ row, rowNumber }) => ({
     product: String(row[0]).trim(), originalStock: Number(row[1]) || 0, sold: Number(row[2]) || 0, remaining: Number(row[3]) || 0,
-    updatedAt: row[4] instanceof Date ? row[4].toISOString() : row[4], rowNumber: index + 2,
+    updatedAt: row[4] instanceof Date ? row[4].toISOString() : row[4], rowNumber: rowNumber,
   }));
 }
 

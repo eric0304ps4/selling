@@ -1,12 +1,12 @@
 /*
  * Google Apps Script 部署成 Web App 後，將 /exec 網址貼在這裡。
  */
-const API_URL = "https://script.google.com/macros/s/AKfycbyke5a_dtHN9sx-qa8-KacRu8t6g26mQ985ls8FVEcaLCTT4JfHAYNzke02IMdg4iMk/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwE6vxviN8VlzQbFc4s0ehF-KJFYd3jyyjdQX-W-PNZy-vTYdPhHN0wWgzOIDDkLZRd/exec";
 
 const PRODUCTS = [
-  { key: "芝麻湯圓", label: "芝麻湯圓", stockKeys: [{ product: "芝麻湯圓", quantity: 1 }], price: 35, className: "sesame", tag: "熱賣" },
-  { key: "花生湯圓", label: "花生湯圓", stockKeys: [{ product: "花生湯圓", quantity: 1 }], price: 35, className: "peanut", tag: "香濃" },
-  { key: "綜合湯圓", label: "綜合湯圓", stockKeys: [{ product: "芝麻湯圓", quantity: 1 }, { product: "花生湯圓", quantity: 1 }], price: 35, className: "mixed", tag: "雙享" },
+  { key: "芝麻湯圓", label: "芝麻湯圓（每份2顆）", stockKeys: [{ product: "芝麻湯圓", quantity: 2 }], price: 35, className: "sesame", tag: "熱賣" },
+  { key: "花生湯圓", label: "花生湯圓（每份2顆）", stockKeys: [{ product: "花生湯圓", quantity: 2 }], price: 35, className: "peanut", tag: "香濃" },
+  { key: "綜合湯圓", label: "綜合湯圓（芝麻1顆＋花生1顆）", stockKeys: [{ product: "芝麻湯圓", quantity: 1 }, { product: "花生湯圓", quantity: 1 }], price: 35, className: "mixed", tag: "雙享" },
   { key: "S'more", label: "S'more", stockKeys: [{ product: "S'more", quantity: 1 }], price: 40, className: "smore", tag: "甜點" },
   { key: "資料夾", label: "資料夾", stockKeys: [{ product: "資料夾", quantity: 1 }], price: 60, className: "folder", tag: "周邊" },
   { key: "貼紙", label: "貼紙", stockKeys: [{ product: "貼紙", quantity: 1 }], price: 50, className: "sticker", tag: "周邊" },
@@ -83,10 +83,19 @@ function renderInventory(inventory) {
   $("#inventoryGrid").innerHTML = PRODUCTS.map((product) => {
     const stockItems = product.stockKeys.map((stockKey) => rows.get(stockKey.product));
     const display = product.stockKeys.length === 1 ? stockItems[0] : null;
-    const original = display ? Number(display.originalStock || 0) : stockItems.reduce((sum, item) => sum + Number(item?.originalStock || 0), 0);
-    const sold = display ? Number(display.sold || 0) : stockItems.reduce((sum, item) => sum + Number(item?.sold || 0), 0);
-    const actualRemaining = display ? Number(display.remaining || 0) : Math.min(...stockItems.map((item) => Number(item?.remaining || 0)));
-    return `<article class="inventory-card inventory-card-${product.className}"><div class="inventory-card-top"><span class="inventory-tag">${escapeHtml(product.tag)}</span><span>${product.price} 元／份</span></div><h3>${escapeHtml(product.label)}</h3><div class="inventory-stats"><div><span>原本</span><strong>${formatNumber(original)}</strong></div><div><span>已售</span><strong>${formatNumber(sold)}</strong></div><div><span>剩餘</span><strong>${formatNumber(actualRemaining)}</strong></div></div></article>`;
+    if (product.key === "綜合湯圓") {
+      const sesameRemaining = Number(stockItems[0]?.remaining || 0);
+      const peanutRemaining = Number(stockItems[1]?.remaining || 0);
+      const combinable = Math.min(sesameRemaining, peanutRemaining);
+      return `<article class="inventory-card inventory-card-${product.className}"><div class="inventory-card-top"><span class="inventory-tag">${escapeHtml(product.tag)}</span><span>${product.price} 元／份</span></div><h3>${escapeHtml(product.label)}</h3><div class="inventory-unit">庫存單位：顆，每份扣芝麻 1 顆＋花生 1 顆</div><div class="inventory-stats"><div><span>可組合份數</span><strong>${formatNumber(combinable)}</strong></div><div><span>芝麻剩餘顆數</span><strong>${formatNumber(sesameRemaining)}</strong></div><div><span>花生剩餘顆數</span><strong>${formatNumber(peanutRemaining)}</strong></div></div></article>`;
+    }
+    const original = Number(display?.originalStock || 0);
+    const sold = Number(display?.sold || 0);
+    const actualRemaining = Number(display?.remaining || 0);
+    const isTwoPieceTangyuan = product.key === "芝麻湯圓" || product.key === "花生湯圓";
+    const unitNote = isTwoPieceTangyuan ? "庫存單位：顆，每份扣 2 顆" : "庫存單位：份";
+    const statLabels = isTwoPieceTangyuan ? ["原本顆數", "已扣顆數", "剩餘顆數"] : ["原本", "已售", "剩餘"];
+    return `<article class="inventory-card inventory-card-${product.className}"><div class="inventory-card-top"><span class="inventory-tag">${escapeHtml(product.tag)}</span><span>${product.price} 元／份</span></div><h3>${escapeHtml(product.label)}</h3><div class="inventory-unit">${unitNote}</div><div class="inventory-stats"><div><span>${statLabels[0]}</span><strong>${formatNumber(original)}</strong></div><div><span>${statLabels[1]}</span><strong>${formatNumber(sold)}</strong></div><div><span>${statLabels[2]}</span><strong>${formatNumber(actualRemaining)}</strong></div></div></article>`;
   }).join("");
 }
 

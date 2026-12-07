@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#7c2d12" />
-    <title>芝麻湯圓・花生湯圓・餅乾銷售統計</title>
+    <title>銷售櫃台｜訂單與庫存</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -23,20 +23,23 @@
       <main>
         <section class="hero" aria-labelledby="pageTitle">
           <div class="hero-copy">
-            <p class="eyebrow">LIVE INVENTORY</p>
-            <h1 id="pageTitle">芝麻湯圓・花生湯圓<br /><em>餅乾銷售統計</em></h1>
-            <p class="hero-description">
-              每點一次按鈕，就會記錄一份銷售量並同步到 Google Sheet。
-            </p>
+            <p class="eyebrow">LIVE ORDER DESK</p>
+            <h1 id="pageTitle">每位顧客一張單<br /><em>即時更新庫存</em></h1>
+            <p class="hero-description">工作人員選擇數量後送出訂單。轉盤獎品會扣庫存，但不會計入收入。</p>
           </div>
           <div class="hero-sticker" aria-hidden="true">
             <span class="sticker-symbol">＋</span>
-            <span>即時<br />更新</span>
+            <span>快速<br />送單</span>
           </div>
         </section>
 
-        <section class="summary-grid" aria-label="總覽">
+        <section class="summary-grid" aria-label="營運總覽">
           <article class="summary-card summary-card-primary">
+            <span class="summary-label">現在賺多少</span>
+            <strong id="totalRevenue">—</strong>
+            <span class="summary-unit">元</span>
+          </article>
+          <article class="summary-card">
             <span class="summary-label">原本總庫存</span>
             <strong id="totalOriginal">—</strong>
             <span class="summary-unit">份</span>
@@ -53,81 +56,47 @@
           </article>
         </section>
 
-        <section class="products-section" aria-labelledby="productsTitle">
+        <section class="order-section" aria-labelledby="orderTitle">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">QUICK SALE</p>
-              <h2 id="productsTitle">點選品項</h2>
+              <p class="eyebrow">STAFF ORDER</p>
+              <h2 id="orderTitle">工作人員送單區</h2>
             </div>
-            <button class="refresh-button" id="refreshButton" type="button">
-              <span aria-hidden="true">↻</span> 重新整理
-            </button>
+            <span class="section-hint">一位顧客一張訂單</span>
           </div>
 
-          <div class="product-grid">
-            <article class="product-card product-card-sesame" data-product-card="芝麻湯圓">
-              <div class="product-illustration" aria-hidden="true">
-                <span class="bowl">● ● ●</span>
-              </div>
-              <div class="product-card-content">
-                <div class="product-name-row">
-                  <h3>芝麻湯圓</h3>
-                  <span class="product-tag">熱賣</span>
-                </div>
-                <div class="product-stats">
-                  <div><span>原本</span><strong data-stat="芝麻湯圓-original">—</strong></div>
-                  <div><span>已售</span><strong data-stat="芝麻湯圓-sold">—</strong></div>
-                  <div><span>剩餘</span><strong data-stat="芝麻湯圓-remaining">—</strong></div>
-                </div>
-                <button class="sale-button" data-product="芝麻湯圓" type="button">
-                  <span class="button-plus" aria-hidden="true">＋</span>
-                  售出 1 份芝麻湯圓
-                </button>
-              </div>
-            </article>
+          <form class="order-form" id="orderForm">
+            <div class="order-meta">
+              <label class="field-label" for="customerLabel">顧客編號或備註 <span>選填</span></label>
+              <input id="customerLabel" name="customerLabel" type="text" maxlength="80" placeholder="例如：A12、現場顧客" />
+            </div>
 
-            <article class="product-card product-card-peanut" data-product-card="花生湯圓">
-              <div class="product-illustration" aria-hidden="true">
-                <span class="bowl bowl-peanut">● ● ●</span>
-              </div>
-              <div class="product-card-content">
-                <div class="product-name-row">
-                  <h3>花生湯圓</h3>
-                  <span class="product-tag product-tag-peanut">香濃</span>
-                </div>
-                <div class="product-stats">
-                  <div><span>原本</span><strong data-stat="花生湯圓-original">—</strong></div>
-                  <div><span>已售</span><strong data-stat="花生湯圓-sold">—</strong></div>
-                  <div><span>剩餘</span><strong data-stat="花生湯圓-remaining">—</strong></div>
-                </div>
-                <button class="sale-button" data-product="花生湯圓" type="button">
-                  <span class="button-plus" aria-hidden="true">＋</span>
-                  售出 1 份花生湯圓
-                </button>
-              </div>
-            </article>
+            <div class="order-options" id="orderOptions" aria-label="訂單品項"></div>
 
-            <article class="product-card product-card-cookie" data-product-card="餅乾">
-              <div class="product-illustration" aria-hidden="true">
-                <span class="cookie">✦</span>
+            <div class="order-footer">
+              <label class="prize-toggle">
+                <input id="isPrize" name="isPrize" type="checkbox" />
+                <span class="checkmark" aria-hidden="true">✓</span>
+                <span><strong>這張是轉盤獎品</strong><small>會扣庫存，收入記為 0 元</small></span>
+              </label>
+              <div class="order-total">
+                <span>本單金額</span>
+                <strong id="orderTotal">0 元</strong>
               </div>
-              <div class="product-card-content">
-                <div class="product-name-row">
-                  <h3>餅乾</h3>
-                  <span class="product-tag product-tag-cookie">手工</span>
-                </div>
-                <div class="product-stats">
-                  <div><span>原本</span><strong data-stat="餅乾-original">—</strong></div>
-                  <div><span>已售</span><strong data-stat="餅乾-sold">—</strong></div>
-                  <div><span>剩餘</span><strong data-stat="餅乾-remaining">—</strong></div>
-                </div>
-                <button class="sale-button" data-product="餅乾" type="button">
-                  <span class="button-plus" aria-hidden="true">＋</span>
-                  售出 1 份餅乾
-                </button>
-              </div>
-            </article>
+              <button class="submit-order-button" id="submitOrderButton" type="submit">送出這位顧客的訂單</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="products-section" aria-labelledby="inventoryTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE INVENTORY</p>
+              <h2 id="inventoryTitle">即時庫存</h2>
+            </div>
+            <button class="refresh-button" id="refreshButton" type="button"><span aria-hidden="true">↻</span> 重新整理</button>
           </div>
+          <div class="inventory-grid" id="inventoryGrid"></div>
         </section>
 
         <section class="notice" id="notice" role="status" aria-live="polite">

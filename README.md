@@ -1,77 +1,74 @@
-# 芝麻湯圓・花生湯圓・餅乾銷售統計
+# 銷售櫃台｜訂單、轉盤獎品與庫存
 
-這是一個可以部署到 GitHub Pages 的靜態網頁，使用 Google Sheet 儲存庫存與銷售紀錄。
-前端按下品項按鈕後，Google Apps Script 會在伺服器端檢查庫存、寫入銷售紀錄，再更新畫面。
+這是一個可以部署到 GitHub Pages 的靜態網頁。工作人員可以用一位顧客一張訂單的方式送單，Google Sheet 會保存訂單、訂單明細、轉盤獎品標記與即時庫存。
 
-## 專案檔案
+## 商品與價格
 
-```text
-index.html                         GitHub Pages 網頁
-styles.css                         網頁樣式
-app.js                             前端程式與 API URL 設定
-google-apps-script/Code.gs         Google Apps Script 後端
-```
+| 商品 | 單價 | 扣除庫存 |
+| --- | ---: | --- |
+| 芝麻湯圓 | 35 元 | 芝麻湯圓 1 份 |
+| 花生湯圓 | 35 元 | 花生湯圓 1 份 |
+| 綜合湯圓 | 35 元 | 綜合湯圓 1 份 |
+| S'more | 40 元 | S'more 1 份 |
+| 資料夾 | 60 元 | 資料夾 1 份 |
+| 貼紙 | 50 元 | 貼紙 1 份 |
+| Combo | 100 元 | 資料夾 1 份 + 貼紙 1 份 |
 
-## 一、建立或更新 Google Sheet
+綜合湯圓使用自己的庫存列。Combo 會同時扣除資料夾與貼紙。轉盤獎品會扣除相同庫存，但該張訂單的收入會記為 0 元。
 
-1. 建立一個 Google Sheet。
-2. 點選「擴充功能」→「Apps Script」。
-3. 將 `google-apps-script/Code.gs` 的完整內容貼到 Apps Script 編輯器並儲存。
-4. 在函式選單選擇 `setup`，按「執行」一次並完成授權。
-5. 回到試算表，確認 `Inventory` 工作表有以下三個品項：
+## Google Sheet 設定
+
+1. 打開原本的 Google Sheet，點選「擴充功能」→「Apps Script」。
+2. 將 `google-apps-script/Code.gs` 完整貼上並儲存。
+3. 在函式選單選擇 `setup`，執行一次並完成授權。
+4. `setup()` 會建立或保留以下工作表：
 
 ### Inventory
+
+保存可扣除的基本庫存。請將 `OriginalStock` 改成實際數量。
 
 | Product | OriginalStock | Sold | Remaining | UpdatedAt |
 | --- | ---: | ---: | ---: | --- |
 | 芝麻湯圓 | 50 | 0 | 50 | 建立時刻 |
 | 花生湯圓 | 50 | 0 | 50 | 建立時刻 |
-| 餅乾 | 50 | 0 | 50 | 建立時刻 |
+| 綜合湯圓 | 50 | 0 | 50 | 建立時刻 |
+| S'more | 50 | 0 | 50 | 建立時刻 |
+| 資料夾 | 50 | 0 | 50 | 建立時刻 |
+| 貼紙 | 50 | 0 | 50 | 建立時刻 |
 
-請直接修改 `OriginalStock` 欄位填入實際原始庫存。不要手動修改 `Sold`，銷售紀錄會由網站按鈕寫入。
+舊版本如果有「湯圓」列，重新執行 `setup()` 會把它改名為「芝麻湯圓」並保留原本數字。花生湯圓與其他新商品會以預設庫存 50 新增，請再到 `Inventory` 修改。
 
-如果你的舊版本有「湯圓」這一列，重新執行 `setup()` 會把它改名成「芝麻湯圓」並保留原本數字，再新增「花生湯圓」。如果你想從全新的庫存開始，請在 `Inventory` 直接把三個品項的 `OriginalStock`、`Sold`、`Remaining` 設成需要的數字。
+### Orders
 
-### SalesLog
+每位顧客一列，保存 `OrderId`、時間、顧客備註、是否轉盤獎品、牌價與實際收入。`IsPrize` 為 `TRUE` 的訂單，其 `Revenue` 為 0。
 
-每次按鈕售出一份，就會新增一列：時間、品項、數量。
+### OrderItems
 
-## 二、部署 Google Apps Script
+保存每張訂單的商品、數量、單價、明細金額與轉盤獎品標記。
 
-1. 在 Apps Script 編輯器按「部署」→「管理部署」。
-2. 若是第一次部署，選「新增部署」。
-3. 類型選「網頁應用程式」。
-4. 「執行身分」選「我」。
-5. 「誰可以存取」選「任何人」。
-6. 按「部署」或「更新」並複製產生的 `/exec` 網址。
+## 部署或更新 Google Apps Script
 
-## 三、設定前端
+1. 選擇「部署」→「管理部署」。
+2. 點選現有部署的編輯按鈕。
+3. 版本選擇「新版本」。
+4. 確認「執行身分」為「我」，存取權為「任何人」。
+5. 按「部署」，保留同一個 `/exec` 網址。
 
-開啟 `app.js`，確認 `API_URL` 是你的 Apps Script `/exec` 網址：
+## 前端設定與 GitHub Pages
 
-```js
-const API_URL = "https://script.google.com/macros/s/你的部署 ID/exec";
-```
-
-前端讀取使用 JSONP，寫入使用隱藏表單，因此不需要在 Apps Script 另外設定 CORS 標頭。
-
-## 四、部署到 GitHub Pages
-
-1. 將 `index.html`、`styles.css`、`app.js` 放在 repository 根目錄。
-2. 將 `google-apps-script` 資料夾與 `README.md` 一起放入 repository（可選）。
+1. 確認 `app.js` 的 `API_URL` 是 Apps Script Web App 的 `/exec` 網址。
+2. 將 `index.html`、`styles.css`、`app.js` 放在 GitHub repository 根目錄。
 3. Commit 並 push 到 `main` 分支。
-4. 到 repository 的 **Settings → Pages**。
-5. Source 選 **Deploy from a branch**，選擇 `main` 分支與 `/ (root)`。
-6. 等待 GitHub Pages 完成部署，再開啟顯示的網站網址。
+4. GitHub Pages 選擇 `main` 與 `/(root)`。
+5. 打開 GitHub Pages 網址，重新整理後即可使用。
 
-## 使用方式
+前端讀取資料使用 JSONP，送出訂單使用隱藏表單，因此不需要額外設定 CORS 標頭。
 
-- 按「售出 1 份芝麻湯圓」：芝麻湯圓 `Sold` 加 1，`Remaining` 減 1。
-- 按「售出 1 份花生湯圓」：花生湯圓 `Sold` 加 1，`Remaining` 減 1。
-- 按「售出 1 份餅乾」：餅乾 `Sold` 加 1，`Remaining` 減 1。
-- 庫存為 0 時按鈕會停用，後端也會再次檢查，避免庫存變成負數。
-- 「重新整理」會重新讀取 Google Sheet 最新資料。
+## 使用流程
 
-## 注意事項
-
-這個範例的 Web App 設定為「任何人」可存取，因此拿到網站網址的人都能送出銷售紀錄，適合活動現場或內部櫃台使用。若要限制特定使用者，需要再加上登入或驗證機制。
+1. 工作人員輸入顧客編號或備註。
+2. 在每個商品右側輸入數量。
+3. 顧客若是轉盤獎品，勾選「這張是轉盤獎品」。
+4. 按「送出這位顧客的訂單」。
+5. 後端會用鎖定機制一次檢查整張訂單的庫存，成功後才會扣庫存並寫入 `Orders` 與 `OrderItems`。
+6. 「現在賺多少」會重新計算所有訂單的 `Revenue`，轉盤獎品不會算入收入。
